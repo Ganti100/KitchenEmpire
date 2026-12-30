@@ -32,6 +32,13 @@ namespace KitchenEmpire.Restaurants.Runtime
         //  Ticket Storage 
         private readonly List<OrderTicket> _tickets = new();
 
+        // Drink-wait capacity: people who have ordered and are still waiting for a drink
+        [Header("Capacity")]
+        [Tooltip("Max people waiting for a drink at once. A couple counts as 2.")]
+        [SerializeField] private int maxDrinkWaiters = 3;
+
+        private readonly Dictionary<CustomerAgent, int> _drinkWaiters = new();
+
         //  Events 
         /// <summary>Fired when a new order ticket is created.</summary>
         public event Action<OrderTicket> TicketCreated;
@@ -43,6 +50,56 @@ namespace KitchenEmpire.Restaurants.Runtime
         public event Action<OrderTicket> TicketCompleted;
 
         // ?? Public API 
+
+        // ---- Drink-wait capacity ----
+
+        public int MaxDrinkWaiters => maxDrinkWaiters;
+
+        /// <summary>People currently waiting for a drink.</summary>
+        public int DrinkWaiterCount
+        {
+            get
+            {
+                int count = 0;
+                List<CustomerAgent> dead = null;
+
+                foreach (var kv in _drinkWaiters)
+                {
+                    if (kv.Key == null)
+                    {
+                        if (dead == null) dead = new List<CustomerAgent>();
+                        dead.Add(kv.Key);
+                        continue;
+                    }
+                    count += kv.Value;
+                }
+
+                if (dead != null)
+                    foreach (var d in dead) _drinkWaiters.Remove(d);
+
+                return count;
+            }
+        }
+
+        /// <summary>True if this many more people can wait for a drink.</summary>
+        public bool CanStartDrinkWait(int people)
+        {
+            return DrinkWaiterCount + Mathf.Max(1, people) <= maxDrinkWaiters;
+        }
+
+        /// <summary>Marks one customer as waiting for a drink.</summary>
+        public void BeginDrinkWait(CustomerAgent customer)
+        {
+            if (customer == null) return;
+            _drinkWaiters[customer] = 1;
+        }
+
+        /// <summary>Frees the customer's drink-wait spot (drink served or customer left).</summary>
+        public void EndDrinkWait(CustomerAgent customer)
+        {
+            if (customer == null) return;
+            _drinkWaiters.Remove(customer);
+        }
 
         /// <summary>
         /// Called by CustomerAgent when the player taps them to take their order.
@@ -125,6 +182,8 @@ namespace KitchenEmpire.Restaurants.Runtime
         public void CancelTicketsForCustomer(CustomerAgent customer)
         {
             if (customer == null) return;
+
+            EndDrinkWait(customer);
 
             for (int i = _tickets.Count - 1; i >= 0; i--)
             {

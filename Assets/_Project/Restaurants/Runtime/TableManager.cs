@@ -112,6 +112,37 @@ namespace KitchenEmpire.Restaurants.Runtime
             return null;
         }
 
+        /// <summary>
+        /// Finds a free seat at a table for a solo customer.
+        /// Prefers tables that already hold one solo customer so empty
+        /// tables stay free for couples. Returns null if no seat is free.
+        /// </summary>
+        public TableController ReserveSeatForSolo(
+            CustomerAgent agent, out Vector3 seatPosition)
+        {
+            seatPosition = Vector3.zero;
+
+            foreach (var entry in tables)
+            {
+                if (entry.Table == null) continue;
+                if (!entry.Table.IsOccupied || entry.Table.IsFull) continue;
+
+                if (entry.Table.TryReserveSolo(agent, out seatPosition))
+                    return entry.Table;
+            }
+
+            foreach (var entry in tables)
+            {
+                if (entry.Table == null) continue;
+
+                if (entry.Table.TryReserveSolo(agent, out seatPosition))
+                    return entry.Table;
+            }
+
+            seatPosition = Vector3.zero;
+            return null;
+        }
+
         /// <summary>Returns true if at least one table is available.</summary>
         public bool HasAvailableTable()
         {

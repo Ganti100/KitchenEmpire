@@ -215,7 +215,7 @@ namespace KitchenEmpire.UI.Overlays.Empire
                 .GetDisplayNameForDefinition(restaurant.RestaurantDefinitionId);
 
             if (upgradesPanelTitle != null)
-                upgradesPanelTitle.text = $"{name} — Upgrades";
+                upgradesPanelTitle.text = $"{name} - Upgrades";
         }
 
         // ?? Restaurant List ??????????????????????????????????????????
@@ -309,7 +309,7 @@ namespace KitchenEmpire.UI.Overlays.Empire
                 stationGroups[upgrade.TargetId].Add(upgrade);
             }
 
-            // Spawn sections per station — only if station is unlocked
+            // Spawn sections per station - only if station is unlocked
             foreach (var kvp in stationGroups)
             {
                 string stationTypeId = kvp.Key;
@@ -357,7 +357,8 @@ namespace KitchenEmpire.UI.Overlays.Empire
             foreach (var upgrade in allUpgrades)
             {
                 if (upgrade == null) continue;
-                if (upgrade.UpgradeType != PendingUpgradeType.UnlockTable) continue;
+                if (upgrade.UpgradeType != PendingUpgradeType.UnlockTable &&
+                    upgrade.UpgradeType != PendingUpgradeType.UnlockCouples) continue;
 
                 bool isPurchased = purchased.Contains(upgrade.UpgradeId);
                 bool isPending = pending.Contains(upgrade.UpgradeId);
@@ -480,7 +481,7 @@ namespace KitchenEmpire.UI.Overlays.Empire
             if (texts.Length > 0)
                 texts[0].text = upgrade.DisplayName;
 
-            // Description text — only show if not empty
+            // Description text - only show if not empty
             if (texts.Length > 1)
             {
                 bool hasDesc = !string.IsNullOrWhiteSpace(upgrade.Description);
@@ -641,6 +642,9 @@ namespace KitchenEmpire.UI.Overlays.Empire
                 }
             }
 
+            if (restaurant.CouplesUnlocked)
+                ids.Add("unlock_couples");
+
             if (restaurant.Staff != null)
             {
                 foreach (var staff in restaurant.Staff)
@@ -691,6 +695,9 @@ namespace KitchenEmpire.UI.Overlays.Empire
                     case PendingUpgradeType.UnlockTable:
                         ids.Add($"unlock_tables_{GetTableGroup(p.TargetId)}");
                         break;
+                    case PendingUpgradeType.UnlockCouples:
+                        ids.Add("unlock_couples");
+                        break;
                     case PendingUpgradeType.HireStaff:
                         ids.Add($"hire_{p.TargetId}");
                         break;
@@ -738,7 +745,7 @@ namespace KitchenEmpire.UI.Overlays.Empire
 
         private void OnCityMap()
         {
-            Debug.Log("[Empire] City Map — coming soon.");
+            Debug.Log("[Empire] City Map - coming soon.");
         }
 
         private void OnHome()

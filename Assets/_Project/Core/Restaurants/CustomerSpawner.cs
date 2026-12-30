@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using KitchenEmpire.Core.Bootstrap;
+using KitchenEmpire.Core.Save;
 
 namespace KitchenEmpire.Restaurants.Runtime
 {
@@ -13,7 +15,8 @@ namespace KitchenEmpire.Restaurants.Runtime
         [Header("Spawn Settings")]
         [SerializeField] private float spawnIntervalSeconds = 4f;
         [SerializeField] private int maxSoloCustomers = 4;
-        [SerializeField] private int maxCoupleGroups = 0;
+        [Tooltip("Max couple groups at once. Only used after the Customer Orders upgrade.")]
+        [SerializeField] private int maxCoupleGroupsWhenUnlocked = 2;
 
         [Header("Couple Settings")]
         [SerializeField] private float coupleSpawnChance = 0.3f;
@@ -44,6 +47,7 @@ namespace KitchenEmpire.Restaurants.Runtime
         private RestaurantClosingAdapter _adapter;
         private Coroutine _loop;
         private bool _spawningEnabled = true;
+        private bool _couplesUnlocked;
 
         private readonly CustomerGroup[] _queueGroups = new CustomerGroup[4];
         private readonly CustomerAgent[] _queueOccupants = new CustomerAgent[4];
@@ -87,6 +91,8 @@ namespace KitchenEmpire.Restaurants.Runtime
                 yield break;
             }
 
+            LoadCouplesUnlocked();
+
             while (true)
             {
                 yield return new WaitForSeconds(spawnIntervalSeconds);
@@ -102,15 +108,32 @@ namespace KitchenEmpire.Restaurants.Runtime
 
         // ?? Spawn Decision ???????????????????????????????????????????
 
+        private void LoadCouplesUnlocked()
+        {
+            _couplesUnlocked = false;
+
+            var saveService = GameContext.Current?.SaveService;
+            if (saveService == null || !saveService.HasSave()) return;
+
+            SaveData data;
+            try { data = saveService.Load(); }
+            catch { return; }
+
+            var restaurant = data.Restaurants?.Find(
+                r => r.RestaurantInstanceId == data.ActiveRestaurantInstanceId);
+            if (restaurant != null)
+                _couplesUnlocked = restaurant.CouplesUnlocked;
+        }
+
         private void TrySpawn()
         {
-            bool tablesAvailable = TableManager.Current != null &&
-                                   TableManager.Current.HasAvailableTable();
-            bool coupleAllowed = maxCoupleGroups > 0 &&
+            // Couples only spawn after the Customer Orders upgrade. Seating is
+            // decided later, so no table is needed at spawn time.
+            bool coupleAllowed = _couplesUnlocked &&
+                                   maxCoupleGroupsWhenUnlocked > 0 &&
                                    CountActiveByType(
                                        CustomerGroup.GroupType.Couple)
-                                   < maxCoupleGroups &&
-                                   tablesAvailable;
+                                   < maxCoupleGroupsWhenUnlocked;
             bool soloAllowed = CountActiveByType(
                                        CustomerGroup.GroupType.Solo)
                                    < maxSoloCustomers;
@@ -163,12 +186,8 @@ namespace KitchenEmpire.Restaurants.Runtime
 
         private void SpawnCouple()
         {
-            if (TableManager.Current == null ||
-                !TableManager.Current.HasAvailableTable()) return;
-
             int queueSlot = ReserveBackQueueSlot();
             if (queueSlot < 0) return;
-
 
             // Diagonal offset for isometric 45-degree camera
             // Z offset for walking side by side toward the shop
@@ -194,26 +213,12 @@ namespace KitchenEmpire.Restaurants.Runtime
                 return;
             }
 
-            // Build group and reserve table
+            // Build group. The table is claimed later, at the seat stage.
             var group = new CustomerGroup(agentA, agentB);
-            var table = TableManager.Current.ReserveTableForCouple(agentA, agentB);
 
-            if (table == null)
-            {
-                // No table available — abort
-                _queueOccupants[queueSlot] = null;
-                _adapter.Unregister(agentA);
-                _adapter.Unregister(agentB);
-                Destroy(agentA.gameObject);
-                Destroy(agentB.gameObject);
-                return;
-            }
-
-            // Set group and table BEFORE initialize so lifecycle sees correct state
+            // Set group BEFORE initialize so lifecycle sees correct state
             agentA.SetGroup(group, offsetA);
             agentB.SetGroup(group, offsetB);
-            agentA.SetReservedTable(table);
-            agentB.SetReservedTable(table);
 
             agentA.BindSpawner(this);
             agentB.BindSpawner(this);
@@ -272,7 +277,7 @@ namespace KitchenEmpire.Restaurants.Runtime
             Vector3 walkOffset,
             List<Definitions.RecipeDefinition> recipes)
         {
-            // Queue point has NO offset — both stand at same point
+            // Queue point has NO offset - both stand at same point
             Vector3 queuePos = GetQueuePointTransform(queueSlot).position;
 
             agent.Initialize(
@@ -283,7 +288,7 @@ namespace KitchenEmpire.Restaurants.Runtime
                 exitPoint: (exitDoorPoint != null
                                  ? exitDoorPoint.position
                                  : exitPoint.position) + walkOffset,
-                queuePoint: queuePos, // NO offset — both at same queue point
+                queuePoint: queuePos, // NO offset - both at same queue point
                 queueSlotIndex: queueSlot,
                 wanderCenter: wanderZoneCenter != null
                                 ? wanderZoneCenter.position

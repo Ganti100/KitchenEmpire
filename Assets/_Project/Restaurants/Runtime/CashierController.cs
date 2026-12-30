@@ -100,7 +100,7 @@ namespace KitchenEmpire.Restaurants.Runtime
 
                 if (customer == null || !customer.IsWaitingToOrder)
                 {
-                    // No customer — reset and keep watching
+                    // No customer - reset and keep watching
                     _currentTarget = null;
                     _timerElapsed = 0f;
                     _playerTapped = false;
@@ -116,10 +116,19 @@ namespace KitchenEmpire.Restaurants.Runtime
                     _playerTapped = false;
                 }
 
+                // Drink-wait area full: hold the order and keep the customer at the counter
+                if (!customer.CanPlaceOrder())
+                {
+                    _timerElapsed = 0f;
+                    _playerTapped = false;
+                    yield return null;
+                    continue;
+                }
+
                 // Tick timer
                 _timerElapsed += Time.deltaTime;
 
-                // Check if player tapped — boost to 1s threshold
+                // Check if player tapped - boost to 1s threshold
                 if (_playerTapped && _timerElapsed >= playerBoostThreshold)
                 {
                     TakeOrder();
@@ -143,6 +152,14 @@ namespace KitchenEmpire.Restaurants.Runtime
         {
             if (_currentTarget == null) return;
             if (!_currentTarget.IsWaitingToOrder) return;
+
+            // Drink-wait area full: do not take the order yet
+            if (!_currentTarget.CanPlaceOrder())
+            {
+                _timerElapsed = 0f;
+                _playerTapped = false;
+                return;
+            }
 
             _currentTarget.TakeOrder();
 

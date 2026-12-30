@@ -30,7 +30,6 @@ namespace KitchenEmpire.Restaurants.Runtime
 
         [Header("Behavior")]
         [SerializeField] private Vector2 idleSecondsRange = new Vector2(3f, 8f);
-        [SerializeField] private float waitForSeatCheckInterval = 0.25f;
 
         [Header("Wandering")]
         [SerializeField] private float wanderRadius = 1.2f;
@@ -51,6 +50,7 @@ namespace KitchenEmpire.Restaurants.Runtime
         private CustomerSpawner _spawner;
         private OrderTicket _ticket;
         private bool _queueSlotReleased;
+        private float _nextBlockedLogTime;
 
         private Vector3 _enterShopPoint;
         private Vector3 _returnPoint;
@@ -94,7 +94,20 @@ namespace KitchenEmpire.Restaurants.Runtime
         public bool IsWaitingToOrder => CurrentState == State.WaitingToOrder;
         public int QueueSlotIndex => _queueSlotIndex;
 
-        // ── Init ─────────────────────────────────────────────────────
+        /// <summary>True if this customer reached the seat stage and found no seat (no tip).</summary>
+        public bool LeftWithoutSeat { get; private set; }
+
+        /// <summary>People in this customer's group (1 solo, 2 couple).</summary>
+        public int GroupSize => _group != null ? _group.Size : 1;
+
+        /// <summary>True when the drink-wait area has room for this customer's whole group.</summary>
+        public bool CanPlaceOrder()
+        {
+            if (OrderManager.Current == null) return false;
+            return OrderManager.Current.CanStartDrinkWait(GroupSize);
+        }
+
+        // -- Init -----------------------------------------------------
 
         private void Awake()
         {
@@ -190,7 +203,7 @@ namespace KitchenEmpire.Restaurants.Runtime
 
         public TableController ReservedTable => _reservedTable;
 
-        // ── Queue slot update ────────────────────────────────────────
+        // -- Queue slot update ----------------------------------------
 
         public void UpdateQueuePosition(Vector3 newQueuePoint, int newSlotIndex)
         {
@@ -285,13 +298,26 @@ namespace KitchenEmpire.Restaurants.Runtime
             Debug.Log($"[CustomerAgent] Character mesh set: {characterPrefab.name}");
         }
 
-        // ── Player Interaction ───────────────────────────────────────
+        // -- Player Interaction ---------------------------------------
 
         public void TakeOrder()
         {
             if (CurrentState != State.WaitingToOrder) return;
             if (OrderManager.Current == null) return;
             if (assignedRecipes == null || assignedRecipes.Count == 0) return;
+
+            // Drink-wait area full: customer stays at the counter and keeps the line blocked
+            if (!CanPlaceOrder())
+            {
+                if (Time.time >= _nextBlockedLogTime)
+                {
+                    _nextBlockedLogTime = Time.time + 2f;
+                    Debug.Log($"[CustomerAgent] Order blocked: drink wait is full " +
+                              $"({OrderManager.Current.DrinkWaiterCount}/" +
+                              $"{OrderManager.Current.MaxDrinkWaiters}).", this);
+                }
+                return;
+            }
 
             _totalTicketsOrdered = 0;
             _ticketsDelivered    = 0;
@@ -303,6 +329,8 @@ namespace KitchenEmpire.Restaurants.Runtime
                 if (_ticket == null) _ticket = ticket;
                 _totalTicketsOrdered++;
             }
+
+            OrderManager.Current.BeginDrinkWait(this);
 
             CurrentState = State.MovingToWander;
             ShowOrderIcon();
@@ -334,6 +362,8 @@ namespace KitchenEmpire.Restaurants.Runtime
                 if (_ticket == null) _ticket = ticket;
                 _totalTicketsOrdered++;
             }
+
+            OrderManager.Current.BeginDrinkWait(this);
 
             CurrentState = State.MovingToWander;
             ShowOrderIcon();
@@ -376,9 +406,13 @@ namespace KitchenEmpire.Restaurants.Runtime
         {
             _drinkDelivered = true;
             HideOrderIcon();
+
+            // Frees this customer's drink-wait spot
+            if (OrderManager.Current != null)
+                OrderManager.Current.EndDrinkWait(this);
         }
 
-        // ── Lifecycle ────────────────────────────────────────────────
+        // -- Lifecycle ------------------------------------------------
 
         private void Restart()
         {
@@ -430,37 +464,68 @@ namespace KitchenEmpire.Restaurants.Runtime
             yield return WanderUntilDrinkReady();
             if (_forceExit) { yield return RunExitImmediate(); yield break; }
 
-            // 6. Find seat
-            if (_isCoupleMember && _reservedTable != null)
+            // 6. Find a seat: bar stool first, then a table. No seat means leave.
+            bool seated = false;
+
+            if (_isCoupleMember)
             {
-                CurrentState = State.ToSeat;
-                bool isAgentA = _group?.AgentA == this;
-                Vector3 seatPos = isAgentA
-                    ? _reservedTable.GetSeatPositionA()
-                    : _reservedTable.GetSeatPositionB();
-                yield return MoveTo(seatPos);
-                if (_forceExit) { yield return RunExitImmediate(); yield break; }
-            }
-            else if (_isCoupleMember && _reservedTable == null)
-            {
-                Debug.LogWarning("[CustomerAgent] Couple has no reserved table. Exiting.");
-                yield return RunExitImmediate();
-                yield break;
+                // The group decides once so both partners use the same table
+                if (_group != null && !_group.SeatingDecided)
+                {
+                    _group.SeatingDecided = true;
+                    _group.SeatingTable = TableManager.Current != null
+                        ? TableManager.Current.ReserveTableForCouple(
+                            _group.AgentA, _group.AgentB)
+                        : null;
+                }
+
+                _reservedTable = _group != null ? _group.SeatingTable : null;
+
+                if (_reservedTable != null)
+                {
+                    seated = true;
+                    CurrentState = State.ToSeat;
+                    bool isAgentA = _group.AgentA == this;
+                    Vector3 coupleSeatPos = isAgentA
+                        ? _reservedTable.GetSeatPositionA()
+                        : _reservedTable.GetSeatPositionB();
+                    yield return MoveTo(coupleSeatPos);
+                    if (_forceExit) { yield return RunExitImmediate(); yield break; }
+                }
             }
             else
             {
-                // Solo — use bar stool
-                while (_seatIndex < 0)
+                Vector3 soloSeatPos = Vector3.zero;
+
+                // Counter stools first
+                _seatIndex = _spawner != null ? _spawner.ReserveSeat(this) : -1;
+
+                if (_seatIndex >= 0)
                 {
-                    if (_forceExit) { yield return RunExitImmediate(); yield break; }
-                    _seatIndex = _spawner != null ? _spawner.ReserveSeat(this) : -1;
-                    if (_seatIndex >= 0) break;
-                    yield return new WaitForSeconds(waitForSeatCheckInterval);
+                    soloSeatPos = _spawner.GetSeatPosition(_seatIndex);
+                }
+                else if (TableManager.Current != null)
+                {
+                    // All stools taken: use a free seat at a table
+                    _reservedTable = TableManager.Current.ReserveSeatForSolo(
+                        this, out soloSeatPos);
                 }
 
-                CurrentState = State.ToSeat;
-                yield return MoveTo(_spawner.GetSeatPosition(_seatIndex));
-                if (_forceExit) { yield return RunExitImmediate(); yield break; }
+                if (_seatIndex >= 0 || _reservedTable != null)
+                {
+                    seated = true;
+                    CurrentState = State.ToSeat;
+                    yield return MoveTo(soloSeatPos);
+                    if (_forceExit) { yield return RunExitImmediate(); yield break; }
+                }
+            }
+
+            if (!seated)
+            {
+                Debug.Log("[CustomerAgent] No seat free. Customer leaves without sitting.", this);
+                LeftWithoutSeat = true;
+                yield return RunExitImmediate();
+                yield break;
             }
 
             // 7. Idle at seat
@@ -498,7 +563,7 @@ namespace KitchenEmpire.Restaurants.Runtime
             Destroy(gameObject);
         }
 
-        // ── Wandering ────────────────────────────────────────────────
+        // -- Wandering ------------------------------------------------
 
         private IEnumerator WanderUntilDrinkReady()
         {
@@ -538,7 +603,7 @@ namespace KitchenEmpire.Restaurants.Runtime
             }
         }
 
-        // ── Force Exit ───────────────────────────────────────────────
+        // -- Force Exit -----------------------------------------------
 
         private void OnDisable()
         {
@@ -586,6 +651,12 @@ namespace KitchenEmpire.Restaurants.Runtime
                 _seatIndex = -1;
             }
 
+            if (_reservedTable != null)
+            {
+                _reservedTable.Release(this);
+                _reservedTable = null;
+            }
+
             if (OrderManager.Current != null)
                 OrderManager.Current.CancelTicketsForCustomer(this);
 
@@ -596,7 +667,7 @@ namespace KitchenEmpire.Restaurants.Runtime
             Destroy(gameObject);
         }
 
-        // ── Navigation ───────────────────────────────────────────────
+        // -- Navigation -----------------------------------------------
 
         private IEnumerator MoveTo(Vector3 target)
         {

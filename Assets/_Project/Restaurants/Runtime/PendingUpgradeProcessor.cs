@@ -68,6 +68,11 @@ namespace KitchenEmpire.Restaurants.Runtime
                 case PendingUpgradeType.UnlockTable:
                     return UnlockTable(restaurant, upgrade.TargetId, upgrade.ExtraData);
 
+                case PendingUpgradeType.UnlockCouples:
+                    restaurant.CouplesUnlocked = true;
+                    Debug.Log("[PendingUpgradeProcessor] Couples unlocked.");
+                    return true;
+
                 default:
                     Debug.LogWarning($"[PendingUpgradeProcessor] " +
                                      $"Unknown upgrade type: {upgrade.UpgradeType}");

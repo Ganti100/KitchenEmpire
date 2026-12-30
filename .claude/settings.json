@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(unity status *)",
+      "Bash(unity wait *)",
+      "Bash(unity pipeline editors *)",
+      "Bash(unity command editor status *)",
+      "Bash(unity command editor set_auto_tick *)",
+      "Bash(unity command console *)",
+      "Bash(unity command test *)",
+      "Bash(unity command script recompile *)"
+    ]
+  }
+}

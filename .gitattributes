@@ -1,0 +1,64 @@
+# Let Git detect text files and store them with consistent line endings
+* text=auto
+
+# Code and text
+*.cs     text diff=csharp
+*.json   text
+*.md     text
+*.yarn   text
+*.shader text
+*.hlsl   text
+*.uxml   text
+*.uss    text
+
+# Unity files saved as text
+*.unity              text eol=lf
+*.prefab             text eol=lf
+*.mat                text eol=lf
+*.anim               text eol=lf
+*.controller         text eol=lf
+*.overrideController text eol=lf
+*.meta               text eol=lf
+*.asmdef             text eol=lf
+*.inputactions       text eol=lf
+
+# Images (Git LFS)
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.jpg  filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text
+*.gif  filter=lfs diff=lfs merge=lfs -text
+*.tga  filter=lfs diff=lfs merge=lfs -text
+*.tif  filter=lfs diff=lfs merge=lfs -text
+*.tiff filter=lfs diff=lfs merge=lfs -text
+*.bmp  filter=lfs diff=lfs merge=lfs -text
+*.psd  filter=lfs diff=lfs merge=lfs -text
+*.psb  filter=lfs diff=lfs merge=lfs -text
+*.exr  filter=lfs diff=lfs merge=lfs -text
+*.hdr  filter=lfs diff=lfs merge=lfs -text
+
+# Audio and video (Git LFS)
+*.wav  filter=lfs diff=lfs merge=lfs -text
+*.mp3  filter=lfs diff=lfs merge=lfs -text
+*.ogg  filter=lfs diff=lfs merge=lfs -text
+*.aif  filter=lfs diff=lfs merge=lfs -text
+*.aiff filter=lfs diff=lfs merge=lfs -text
+*.mp4  filter=lfs diff=lfs merge=lfs -text
+*.mov  filter=lfs diff=lfs merge=lfs -text
+*.webm filter=lfs diff=lfs merge=lfs -text
+
+# 3D models (Git LFS)
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.obj   filter=lfs diff=lfs merge=lfs -text
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+
+# Fonts, libraries and large binary data (Git LFS)
+*.ttf             filter=lfs diff=lfs merge=lfs -text
+*.otf             filter=lfs diff=lfs merge=lfs -text
+*.dll             filter=lfs diff=lfs merge=lfs -text
+*.zip             filter=lfs diff=lfs merge=lfs -text
+*.unitypackage    filter=lfs diff=lfs merge=lfs -text
+LightingData.asset filter=lfs diff=lfs merge=lfs -text
+
+# PowerShell scripts
+*.ps1  text eol=crlf

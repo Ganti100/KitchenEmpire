@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99df71f591d2c724380a2a18a089b480, type: 3}
+  m_Name: Station_SmoothieBlender
+  m_EditorClassIdentifier: 
+  StationTypeId: smoothie_blender
+  DisplayName: Smoothie Blender
+  MaxConcurrentOrders: 2
+  AvailableRecipes:
+  - {fileID: 11400000, guid: 328286b6c89a25a4dbe72760bdbc2714, type: 2}
+  - {fileID: 11400000, guid: 39c5f5cfb27de2748b63cbac472d14c5, type: 2}
+  - {fileID: 11400000, guid: 5df91272eafa76f48ba3a12f61b1aa25, type: 2}
+  - {fileID: 11400000, guid: 17dc2fc704bf8e941808bf393642683b, type: 2}
+  - {fileID: 11400000, guid: d28e3701dc82665418893cdc2a9a4dbc, type: 2}
+  - {fileID: 11400000, guid: 6b4ad715f566655429f0d736e7cb4081, type: 2}
+  - {fileID: 11400000, guid: ef0cd3e9d11e88b4abf10e034d4eda6e, type: 2}
+  - {fileID: 11400000, guid: 8bbe68098bcfbc24e9fe8e6da0a4fe1d, type: 2}
+  - {fileID: 11400000, guid: a3dde363c7adfc94f8615ea1d22d523f, type: 2}
+  - {fileID: 11400000, guid: c98509c1822d9814d97a173ac34b9c96, type: 2}

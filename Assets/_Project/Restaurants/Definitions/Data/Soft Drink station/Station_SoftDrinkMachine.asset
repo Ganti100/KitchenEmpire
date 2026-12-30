@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99df71f591d2c724380a2a18a089b480, type: 3}
+  m_Name: Station_SoftDrinkMachine
+  m_EditorClassIdentifier: 
+  StationTypeId: soft_drink_machine
+  DisplayName: Soft Drink Machine
+  MaxConcurrentOrders: 1
+  AvailableRecipes:
+  - {fileID: 11400000, guid: 28d35f288baac514192d1429f3433dce, type: 2}
+  - {fileID: 11400000, guid: ac4f1f127286baf4c8671797991fab66, type: 2}
+  - {fileID: 11400000, guid: 5681c2522ea82c24b9c7e0fb89ca2406, type: 2}
+  - {fileID: 11400000, guid: ad923644eb84cf244a89d293a4646d9e, type: 2}
+  - {fileID: 11400000, guid: 22b509ff10cf79c468cb8af3b5699d0a, type: 2}
+  - {fileID: 11400000, guid: fd64af2d76e6354489942b3a31943458, type: 2}
+  - {fileID: 11400000, guid: d3e6e37d4ab459f42b0cf19d5cc69771, type: 2}
+  - {fileID: 11400000, guid: 1f9ff862576b3514e8329b2e5ae6d133, type: 2}
+  - {fileID: 11400000, guid: 6271bc7892e291846ba99732781bd4ac, type: 2}
+  - {fileID: 11400000, guid: 4c033f8250eef854a94b747dfa6c73e4, type: 2}

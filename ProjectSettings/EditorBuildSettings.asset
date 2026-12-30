@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/AppBootstrap.unity
+    guid: b75a13a05c0994243893baf7bb904b1e
+  - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 7a91ab0308b1f5a44b89f9c2cff7f547
+  - enabled: 1
+    path: Assets/_Project/Scenes/RestaurantRuntime.unity
+    guid: ba01f922c0c30b84d91867a4b936c967
+  - enabled: 1
+    path: Assets/_Project/Scenes/PersistentUI.unity
+    guid: 3c44d8fa997c7b240b7a9940a7cfd52c
+  - enabled: 1
+    path: Assets/_Project/Scenes/ClaimFirstRestaurant.unity
+    guid: bfb1cb59518e7d9439487940cd5918d9
+  - enabled: 1
+    path: Assets/_Project/Scenes/HomeRuntime.unity
+    guid: ef77251e5cd5fce4aa2fe5a87cb19536
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0

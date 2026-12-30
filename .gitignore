@@ -1,0 +1,70 @@
+# Unity: generated folders (Unity rebuilds these by itself)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Unity: crash reports and generated files
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/
+
+# Code editor files (generated per computer)
+.vs/
+.idea/
+.gradle/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pdb.meta
+*.mdb.meta
+
+# Finished builds
+*.apk
+*.aab
+*.ipa
+*.app
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secrets: never commit these
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# KitchenEmpire extras
+.vscode/
+/results/
+# Unity Version Control (Plastic SCM): kept on disk, not in Git
+.plastic/
+ignore.conf
+/[Aa]ssets/[Pp]lugins/PlasticSCM*

@@ -20,3 +20,10 @@
 - Customers use a runtime-built NavMesh (RuntimeNavMeshBuilder, never NavMeshSurface).
   Staff who work behind the counter do NOT use NavMesh (counters are obstacles); they walk between stand points.
 - Save data: single-slot JSON (SaveData v2).
+
+## Driving the Unity Editor
+- Use the unity-pipeline skill (.claude/skills/unity-pipeline) with the `unity command ...` CLI
+  (package com.unity.pipeline) to recompile, run tests, read the Console and build.
+- Run the architecture tests: `unity command test run --mode editor`.
+- Build players with `unity command build run --confirm true --wait`.
+- Final check on any change: zero Console errors (`unity command console status`).

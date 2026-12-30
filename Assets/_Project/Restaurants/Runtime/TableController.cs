@@ -29,16 +29,42 @@ namespace KitchenEmpire.Restaurants.Runtime
 
         /// <summary>
         /// Reserves both seats for a couple.
-        /// Returns false if table is not fully available.
+        /// Returns false unless the whole table is empty.
         /// </summary>
         public bool ReserveForCouple(
             CustomerAgent agentA, CustomerAgent agentB)
         {
-            if (IsFull) return false;
+            if (IsOccupied || !gameObject.activeInHierarchy) return false;
 
             _occupantA = agentA;
             _occupantB = agentB;
             return true;
+        }
+
+        /// <summary>
+        /// Reserves one free seat for a solo customer.
+        /// Returns false if the table is inactive or full.
+        /// </summary>
+        public bool TryReserveSolo(CustomerAgent agent, out Vector3 seatPosition)
+        {
+            seatPosition = Vector3.zero;
+            if (agent == null || !gameObject.activeInHierarchy) return false;
+
+            if (_occupantA == null)
+            {
+                _occupantA = agent;
+                seatPosition = GetSeatPositionA();
+                return true;
+            }
+
+            if (_occupantB == null)
+            {
+                _occupantB = agent;
+                seatPosition = GetSeatPositionB();
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>

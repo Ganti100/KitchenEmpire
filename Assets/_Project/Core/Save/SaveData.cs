@@ -22,7 +22,7 @@ namespace KitchenEmpire.Core.Save
         public string RestaurantInstanceId = "";
         public string RestaurantDefinitionId = "";
 
-        // Station states — one per station in this restaurant
+        // Station states - one per station in this restaurant
         public List<StationRuntimeState> Stations = new();
 
         // Staff slots
@@ -35,6 +35,9 @@ namespace KitchenEmpire.Core.Save
         public List<PendingUpgrade> PendingUpgrades = new();
 
         public List<TableRuntimeState> Tables = new();
+
+        // Customer Orders upgrade: couple groups only spawn once this is true
+        public bool CouplesUnlocked = false;
     }
 
     [Serializable]
@@ -87,7 +90,8 @@ namespace KitchenEmpire.Core.Save
         HireStaff,
         StaffUpgrade,
         PlaceDecoration,
-        UnlockTable          // NEW
+        UnlockTable,
+        UnlockCouples        // Customer Orders: enables couple groups
     }
 
     [Serializable]
